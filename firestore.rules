@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    /**
+     * Replace `admin@fojifries.example` with your real authorized Google Admin email
+     * (lowercase) before deploying: `firebase deploy --only firestore:rules`.
+     */
+    function isAuthorizedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'admin@fojifries.example';
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['Pending', 'Accepted', 'Preparing', 'Ready for Pickup', 'Completed'];
+    }
+
+    function isValidMenuCategory(category) {
+      return category in ['fries', 'loaded', 'drinks'];
+    }
+
+    /**
+     * Menu Collection:
+     * - Public customers can read menu items.
+     * - Only the explicitly authorized admin can create, edit, or deactivate menu items,
+     *   with schema validation on required fields.
+     */
+    match /menu/{itemId} {
+      allow read: if true;
+      allow create, update: if isAuthorizedAdmin()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.active is bool
+        && isValidMenuCategory(request.resource.data.category);
+      allow delete: if isAuthorizedAdmin();
+    }
+
+    /**
+     * Orders Collection:
+     * - Public users can NEVER read private customer orders.
+     * - Customer order creation goes through the Node.js server (`POST /api/orders`)
+     *   which validates items and recalculates authoritative PKR totals via Firebase Admin SDK.
+     *   Direct unvalidated client writes are denied.
+     * - Only the authorized admin can read or update order statuses.
+     */
+    match /orders/{orderId} {
+      allow read: if isAuthorizedAdmin();
+      allow create: if false;
+      allow update: if isAuthorizedAdmin()
+        && isValidOrderStatus(request.resource.data.status);
+      allow delete: if isAuthorizedAdmin();
+    }
+
+    // Feedback is written and read through the trusted server API only.
+    // The Admin SDK bypasses these rules; clients cannot read or mutate feedback directly.
+    match /feedback/{feedbackId} {
+      allow read, write: if false;
+    }
+
+    // Deny access to all other collections by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

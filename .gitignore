@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-server/
+.env
+.env.local
+.env.*.local
+serviceAccountKey.json
+firebase-debug.log
+firestore-debug.log
+.firebase/
+*.log
+data/foji-fries.sqlite
+data/foji-fries.sqlite-shm
+data/foji-fries.sqlite-wal
+.DS_Store
+Thumbs.db
