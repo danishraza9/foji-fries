@@ -1,0 +1,26 @@
+{
+  "name": "FOJI FRIES — Crispy Bites, Happy Vibes!",
+  "short_name": "FOJI FRIES",
+  "description": "Official FOJI FRIES pickup ordering web app. Flavoured Fries, Cheese Fries, Pizza Fries, Loaded Potato & Drinks. Pickup Only — 5:00 PM to 2:00 AM.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF5ED",
+  "theme_color": "#9F3034",
+  "categories": ["food", "restaurant"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
